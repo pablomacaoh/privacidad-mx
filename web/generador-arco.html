@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de solicitudes ARCO 2025 | privacidad-mx</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">privacidad-mx <span>LFPDPPP 2025</span></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html">Catálogo y Tier 0</a>
+        <a href="marca-de-agua-ine.html">Marca de agua INE</a>
+        <a class="active" href="generador-arco.html">Generador ARCO</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h1>Generador de solicitudes ARCO y cálculo de plazos legales</h1>
+      <p class="muted" style="margin:0;">
+        Genera escritos formales en español conforme a la nueva Ley Federal de Protección de Datos Personales en
+        Posesión de los Particulares publicada el 20 de marzo de 2025, con referencia vigente a la Secretaría
+        Anticorrupción y Buen Gobierno y cálculo exacto de días hábiles mexicanos.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" aria-label="Datos de la solicitud">
+        <h2>1. Configura tu solicitud</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="controller-select">Empresa del catálogo verificado</label>
+            <select id="controller-select">
+              <option value="">Escribir empresa manualmente</option>
+            </select>
+            <small id="controller-hint">Selecciona una empresa para rellenar automáticamente su correo ARCO oficial.</small>
+          </div>
+
+          <div class="field">
+            <label for="company-name">Nombre de la empresa responsable</label>
+            <input class="input" type="text" id="company-name" placeholder="Ejemplo: BBVA México">
+          </div>
+
+          <div class="field">
+            <label for="company-email">Correo ARCO oficial de la empresa</label>
+            <input class="input" type="email" id="company-email" placeholder="Verifica siempre el Aviso de Privacidad vigente">
+          </div>
+
+          <div class="field">
+            <label for="right-type">Derecho que deseas ejercer</label>
+            <select id="right-type">
+              <option value="oposicion">Oposición a finalidades secundarias y publicidad (conserva cuenta activa)</option>
+              <option value="cancelacion">Cancelación total de datos personales (cuenta cerrada o lista no deseada)</option>
+              <option value="revocacion">Revocación del consentimiento para mercadotecnia y transferencias</option>
+              <option value="acceso">Acceso a mis datos personales y origen de obtención</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="full-name">Tu nombre completo</label>
+            <input class="input" type="text" id="full-name" placeholder="Nombre Apellido Paterno Apellido Materno">
+          </div>
+
+          <div class="field">
+            <label for="reply-email">Tu correo para recibir respuesta</label>
+            <input class="input" type="email" id="reply-email" placeholder="tu-correo@ejemplo.com">
+          </div>
+
+          <div class="field">
+            <label for="extra-id">Dato opcional para localizar tu registro</label>
+            <input class="input" type="text" id="extra-id" placeholder="Teléfono, número de cliente o URL del perfil (opcional)">
+            <small>No incluyas CURP ni RFC salvo que el Aviso de Privacidad de la empresa lo exija expresamente.</small>
+          </div>
+
+          <div class="field">
+            <label for="submit-date">Fecha de envío de la solicitud</label>
+            <input class="input" type="date" id="submit-date">
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Vista previa del escrito ARCO">
+        <h2>2. Escrito generado y plazos legales</h2>
+
+        <div class="notice">
+          <strong>Asunto sugerido:</strong> <span class="mono" id="subject-preview"></span>
+        </div>
+
+        <pre class="output-pre" id="letter-preview"></pre>
+
+        <div class="cta-row" style="margin-top:0.85rem;">
+          <button class="btn" id="copy-body-btn" type="button">Copiar texto</button>
+          <a class="btn btn-secondary" id="mailto-btn" href="#">Abrir en mi correo</a>
+          <a class="btn btn-secondary" id="ine-jump-btn" href="marca-de-agua-ine.html">Crear INE con marca de agua</a>
+        </div>
+        <div class="muted" id="copy-status" style="margin-top:0.45rem;">Recuerda adjuntar manualmente tu identificación oficial con marca de agua antes de enviar.</div>
+
+        <h3 style="margin-top:1.25rem;">Plazos en días hábiles mexicanos</h3>
+        <div class="deadlines-box" id="deadlines-box"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container footer">
+    <div>Todos los campos se procesan localmente en tu navegador. Ningún dato se envía a terceros.</div>
+    <div>Calendario calculado con festivos obligatorios del Art. 74 de la Ley Federal del Trabajo.</div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var controllerSelect = document.getElementById("controller-select");
+      var controllerHint = document.getElementById("controller-hint");
+      var companyNameInput = document.getElementById("company-name");
+      var companyEmailInput = document.getElementById("company-email");
+      var rightTypeSelect = document.getElementById("right-type");
+      var fullNameInput = document.getElementById("full-name");
+      var replyEmailInput = document.getElementById("reply-email");
+      var extraIdInput = document.getElementById("extra-id");
+      var submitDateInput = document.getElementById("submit-date");
+      var subjectPreview = document.getElementById("subject-preview");
+      var letterPreview = document.getElementById("letter-preview");
+      var copyBodyBtn = document.getElementById("copy-body-btn");
+      var mailtoBtn = document.getElementById("mailto-btn");
+      var ineJumpBtn = document.getElementById("ine-jump-btn");
+      var copyStatus = document.getElementById("copy-status");
+      var deadlinesBox = document.getElementById("deadlines-box");
+
+      var catalogById = {};
+
+      function isoDate(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseIso(str) {
+        var parts = str.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function nthWeekday(year, monthIndex, weekday, n) {
+        var first = new Date(year, monthIndex, 1);
+        var offset = (weekday - first.getDay() + 7) % 7;
+        return new Date(year, monthIndex, 1 + offset + (n - 1) * 7);
+      }
+
+      function mxHolidays(year) {
+        var set = {};
+        [
+          new Date(year, 0, 1),
+          nthWeekday(year, 1, 1, 1),
+          nthWeekday(year, 2, 1, 3),
+          new Date(year, 4, 1),
+          new Date(year, 8, 16),
+          nthWeekday(year, 10, 1, 3),
+          new Date(year, 11, 25)
+        ].forEach(function (d) { set[isoDate(d)] = true; });
+        if (year >= 2024 && (year - 2024) % 6 === 0) {
+          set[isoDate(new Date(year, 9, 1))] = true;
+        }
+        return set;
+      }
+
+      function addBusinessDays(startDate, count) {
+        var cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+        var cache = {};
+        var added = 0;
+        while (added < count) {
+          cur.setDate(cur.getDate() + 1);
+          var dow = cur.getDay();
+          if (dow === 0 || dow === 6) continue;
+          var y = cur.getFullYear();
+          if (!cache[y]) cache[y] = mxHolidays(y);
+          if (cache[y][isoDate(cur)]) continue;
+          added += 1;
+        }
+        return cur;
+      }
+
+      function buildSubject(rightType, company) {
+        var target = company || "[EMPRESA]";
+        if (rightType === "oposicion") return "Solicitud de Ejercicio de Derechos ARCO (Oposición a finalidades secundarias) - " + target;
+        if (rightType === "cancelacion") return "Solicitud de Ejercicio de Derechos ARCO (Cancelación de datos personales) - " + target;
+        if (rightType === "revocacion") return "Solicitud de Revocación del Consentimiento y Baja Publicitaria - " + target;
+        return "Solicitud de Ejercicio de Derechos ARCO (Acceso a datos personales) - " + target;
+      }
+
+      function buildRequestBody(rightType) {
+        if (rightType === "oposicion") {
+          return (
+            "Por medio del presente escrito, ejerzo mi derecho de OPOSICIÓN respecto del tratamiento de mis datos " +
+            "personales para cualquier finalidad secundaria, incluyendo mercadotecnia, publicidad, prospección " +
+            "comercial, elaboración de perfiles y transferencia de mis datos a terceros con fines comerciales.\n\n" +
+            "Aclaro expresamente que esta oposición aplica únicamente a finalidades secundarias y no solicita la " +
+            "cancelación de los servicios principales o contratos vigentes que mantengo con ustedes."
+          );
+        }
+        if (rightType === "cancelacion") {
+          return (
+            "Por medio del presente escrito, ejerzo mi derecho de CANCELACIÓN respecto de todos los datos personales " +
+            "que obran en sus bases de datos, sistemas, listas comerciales y archivos físicos o electrónicos, " +
+            "solicitando su bloqueo y posterior supresión definitiva, así como la inclusión en su lista de exclusión " +
+            "para evitar nuevas recopilaciones o contactos comerciales.\n\n" +
+            "En caso de existir alguna obligación legal de conservación temporal, solicito se me indique el fundamento " +
+            "exacto y el plazo de bloqueo aplicable."
+          );
+        }
+        if (rightType === "revocacion") {
+          return (
+            "Por medio del presente escrito, solicito la REVOCACIÓN DEL CONSENTIMIENTO previamente otorgado para el " +
+            "tratamiento de mis datos personales en finalidades secundarias, envíos promocionales por correo, llamadas, " +
+            "SMS, mensajería instantánea y cualquier transferencia a socios comerciales o terceros."
+          );
+        }
+        return (
+          "Por medio del presente escrito, ejerzo mi derecho de ACCESO para conocer qué datos personales míos obran " +
+          "en sus bases de datos, el origen o fuente de donde fueron obtenidos, las finalidades de su tratamiento y " +
+          "los terceros con quienes han sido compartidos o transferidos."
+        );
+      }
+
+      function render() {
+        var company = (companyNameInput.value || "").trim() || "[NOMBRE DE LA EMPRESA]";
+        var emailTo = (companyEmailInput.value || "").trim();
+        var rightType = rightTypeSelect.value;
+        var fullName = (fullNameInput.value || "").trim() || "[TU NOMBRE COMPLETO]";
+        var replyEmail = (replyEmailInput.value || "").trim() || "[TU CORREO ELECTRÓNICO]";
+        var extraId = (extraIdInput.value || "").trim();
+        var submitIso = submitDateInput.value || isoDate(new Date());
+
+        var submitted = parseIso(submitIso);
+        var due20 = addBusinessDays(submitted, 20);
+        var ext40 = addBusinessDays(submitted, 40);
+        var sabg15 = addBusinessDays(due20, 15);
+
+        var subject = buildSubject(rightType, company);
+        subjectPreview.textContent = subject;
+
+        var extraLine = extraId ? ("Dato de referencia para localizar mi registro: " + extraId + "\n") : "";
+        var letter =
+          "Fecha: " + submitIso + "\n" +
+          "A quien corresponda / Departamento de Protección de Datos Personales\n" +
+          company + "\n\n" +
+          "Con fundamento en el artículo 16 de la Constitución Política de los Estados Unidos Mexicanos y la " +
+          "Ley Federal de Protección de Datos Personales en Posesión de los Particulares vigente publicada en el " +
+          "Diario Oficial de la Federación el 20 de marzo de 2025, yo, " + fullName + ", presento formalmente la " +
+          "siguiente solicitud:\n\n" +
+          buildRequestBody(rightType) + "\n\n" +
+          "Datos del titular para recibir respuesta y notificaciones:\n" +
+          "Nombre completo: " + fullName + "\n" +
+          "Correo electrónico: " + replyEmail + "\n" +
+          extraLine +
+          "Acreditación de identidad: Adjunto copia digital de mi identificación oficial vigente con marca de agua " +
+          "de uso exclusivo para este trámite.\n\n" +
+          "Solicito acusar de recibido e informar la determinación adoptada dentro del plazo legal máximo de 20 días " +
+          "hábiles, fecha límite " + isoDate(due20) + ", y en caso de resultar procedente hacerla efectiva dentro de " +
+          "los 15 días hábiles siguientes. En caso de falta de respuesta o negativa injustificada, me reservo el " +
+          "derecho de acudir ante la Secretaría Anticorrupción y Buen Gobierno mediante el Procedimiento de " +
+          "Protección de Derechos.\n\n" +
+          "Atentamente,\n" +
+          fullName;
+
+        letterPreview.textContent = letter;
+
+        mailtoBtn.href =
+          "mailto:" + encodeURIComponent(emailTo) +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(letter);
+
+        ineJumpBtn.href = "marca-de-agua-ine.html?empresa=" + encodeURIComponent(company);
+
+        deadlinesBox.innerHTML =
+          '<div class="deadline-tile"><div class="label">Límite respuesta (20 días hábiles)</div><div class="value">' + isoDate(due20) + "</div></div>" +
+          '<div class="deadline-tile"><div class="label">Prórroga máxima (40 días hábiles)</div><div class="value">' + isoDate(ext40) + "</div></div>" +
+          '<div class="deadline-tile"><div class="label">Ventana queja SABG tras día 20</div><div class="value">' + isoDate(sabg15) + "</div></div>";
+      }
+
+      function applySelectedController(id) {
+        var entry = catalogById[id];
+        if (!entry) {
+          controllerHint.textContent = "Escribe el nombre y el correo publicado en el Aviso de Privacidad oficial.";
+          render();
+          return;
+        }
+        companyNameInput.value = entry.name;
+        companyEmailInput.value = entry.arco_email || "";
+        controllerHint.textContent = entry.secondary_opt_out_notes +
+          (entry.arco_email ? "" : " Esta entidad usa portal web o sucursal en lugar de correo directo.");
+        render();
+      }
+
+      copyBodyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(letterPreview.textContent).then(function () {
+            copyStatus.textContent = "Escrito copiado al portapapeles. Adjunta tu INE con marca de agua antes de enviar.";
+          });
+        }
+      });
+
+      [companyNameInput, companyEmailInput, rightTypeSelect, fullNameInput, replyEmailInput, extraIdInput, submitDateInput]
+        .forEach(function (el) { el.addEventListener("input", render); el.addEventListener("change", render); });
+
+      controllerSelect.addEventListener("change", function () {
+        applySelectedController(controllerSelect.value);
+      });
+
+      submitDateInput.value = isoDate(new Date());
+
+      fetch("data/catalog.json")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var list = (data.entries || []).filter(function (e) {
+            return e.tier === "mx_controller" || e.tier === "mx_aggregator" || Boolean(e.arco_email);
+          });
+          list.forEach(function (entry) {
+            catalogById[entry.id] = entry;
+            var opt = document.createElement("option");
+            opt.value = entry.id;
+            opt.textContent = entry.name + (entry.arco_email ? " (" + entry.arco_email + ")" : " (Portal / sucursal)");
+            controllerSelect.appendChild(opt);
+          });
+          var preId = new URLSearchParams(window.location.search).get("id");
+          if (preId && catalogById[preId]) {
+            controllerSelect.value = preId;
+            applySelectedController(preId);
+          } else {
+            render();
+          }
+        })
+        .catch(function () {
+          render();
+        });
+    })();
+  </script>
+</body>
+</html>

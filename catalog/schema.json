@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "privacidad-mx catalog entry",
+  "type": "object",
+  "required": [
+    "version",
+    "generated_at",
+    "counts",
+    "entries"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "tier",
+          "sector",
+          "country_scope",
+          "privacy_notice_url",
+          "opt_out_method",
+          "opt_out_url",
+          "arco_email",
+          "requires_official_id",
+          "secondary_opt_out_notes",
+          "last_verified"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "tier0_registry",
+              "global_b2b",
+              "mx_aggregator",
+              "mx_controller"
+            ]
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "registry",
+              "credit_bureau",
+              "search_engine",
+              "caller_id",
+              "b2b_enrichment",
+              "adtech",
+              "public_records",
+              "directory",
+              "banking",
+              "fintech",
+              "telco",
+              "retail",
+              "jobs_realestate",
+              "delivery_travel"
+            ]
+          },
+          "country_scope": {
+            "type": "string",
+            "enum": [
+              "MX",
+              "GLOBAL_WITH_MX"
+            ]
+          },
+          "privacy_notice_url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "opt_out_method": {
+            "type": "string",
+            "enum": [
+              "web_form",
+              "email_arco",
+              "portal_account",
+              "phone_registry",
+              "google_deindex",
+              "paid_lock"
+            ]
+          },
+          "opt_out_url": {
+            "type": "string"
+          },
+          "arco_email": {
+            "type": "string"
+          },
+          "requires_official_id": {
+            "type": "boolean"
+          },
+          "secondary_opt_out_notes": {
+            "type": "string"
+          },
+          "last_verified": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

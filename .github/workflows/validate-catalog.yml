@@ -1,0 +1,25 @@
+name: Validate catalog and scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dev dependencies
+        run: python3 -m pip install pytest pillow
+      - name: Run unit tests
+        run: python3 -m pytest -v
+      - name: Rebuild catalog and check drift
+        run: |
+          python3 scripts/build_catalog.py --check
+      - name: Validate skill package
+        run: python3 scripts/package_skill.py --validate-only
